@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>LifeOS - Personal Command Center</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101827'/%3E%3Cpath d='M32 12l16 8v12c0 12-7 21-16 24-9-3-16-12-16-24V20z' fill='%237cb8ff'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23101827'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0d1320;--surface:#151e2d;--surface2:#1c293a;--line:#29384d;--text:#e8eef7;--muted:#99a9bf;--accent:#7cb8ff;--green:#77d7a4;--red:#ff9a9a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{max-width:1020px;margin:auto;padding:16px 14px 28px}.header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.brand h1{font-size:24px;margin:0}.brand p{margin:4px 0;color:var(--muted);font-size:13px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 10px;color:var(--muted);font-size:12px}
+nav{display:flex;gap:7px;overflow:auto;margin-bottom:14px;padding-bottom:3px}nav button,.btn{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--surface2);color:var(--text);white-space:nowrap;cursor:pointer}nav button.active,.primary{background:#245486;border-color:#3d79b4}
+.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:14px}.wide{grid-column:1/-1}.label{font-size:12px;color:var(--muted)}.metric{font-size:25px;font-weight:750;margin-top:5px}.title2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:8px 0}.list{display:flex;flex-direction:column;gap:5px}.item{border-bottom:1px solid var(--line);padding:9px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.form button{grid-column:1/-1}input,select,textarea{width:100%;min-width:0;border:1px solid var(--line);background:#0e1725;color:var(--text);padding:11px;border-radius:10px;font:inherit}input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}.checkrow{display:flex;align-items:center;gap:10px}.bar{height:8px;background:#34445a;border-radius:9px;overflow:hidden;margin:8px 0}.fill{height:100%;background:var(--accent)}.small{font-size:12px;color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}.empty{color:var(--muted);padding:10px 0;font-size:13px}.actionrow{display:flex;gap:8px;flex-wrap:wrap}.danger{background:#48272b!important;border-color:#6b3c42!important}.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media(min-width:680px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.form{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header"><div class="brand"><h1>LifeOS</h1><p>Build a life you can measure.</p></div><span class="pill">Personal tracker · v1</span></header>
+<nav>
+<button class="active" data-tab="home">🏠 Home</button><button data-tab="money">💰 Money</button><button data-tab="funds">🏦 Funds</button><button data-tab="fitness">💪 Fitness</button><button data-tab="habits">✅ Habits</button><button data-tab="goals">🎯 Goals</button><button data-tab="review">📊 Review</button>
+</nav>
+<section class="panel active" id="home"><div class="grid">
+<div class="card"><div class="label">Income this month</div><div class="metric" id="incomeMetric">₹0</div></div><div class="card"><div class="label">Expenses this month</div><div class="metric" id="expenseMetric">₹0</div></div><div class="card"><div class="label">Cash flow</div><div class="metric" id="cashMetric">₹0</div></div><div class="card"><div class="label">Habits today</div><div class="metric" id="habitMetric">0/0</div></div>
+<div class="card wide"><h2 class="title2">Today's priorities</h2><div id="homeHabits" class="list"></div></div>
+<div class="card wide"><h2 class="title2">My funds</h2><div id="homeFunds"></div></div>
+<div class="card wide"><h2 class="title2">Quick actions</h2><div class="actionrow"><button class="btn" onclick="goTab('money')">+ Money entry</button><button class="btn" onclick="goTab('fitness')">Log workout</button><button class="btn" onclick="goTab('habits')">Check habits</button></div></div>
+</div></section>
+<section class="panel" id="money"><div class="grid">
+<div class="card"><div class="label">Income this month</div><div class="metric" id="mIncome">₹0</div></div><div class="card"><div class="label">Expenses this month</div><div class="metric" id="mExpense">₹0</div></div><div class="card"><div class="label">Net cash flow</div><div class="metric" id="mNet">₹0</div></div><div class="card"><div class="label">Entries</div><div class="metric" id="mCount">0</div></div>
+<div class="card wide"><h2 class="title2">Add income / expense</h2><form class="form" id="moneyForm"><select id="moneyType"><option value="expense">Expense</option><option value="income">Income</option></select><input id="moneyAmount" type="number" min="0.01" step="0.01" placeholder="Amount ₹" required><input id="moneyCategory" placeholder="Category (food, salary...)" required><input id="moneyNote" placeholder="Description / note"><input id="moneyDate" type="date"><button class="primary">Save entry</button></form></div>
+<div class="card wide"><h2 class="title2">Transactions</h2><div id="transactions"></div></div></div></section>
+<section class="panel" id="funds"><div class="grid">
+<div class="card wide"><h2 class="title2">Create a fund</h2><form class="form" id="fundForm"><input id="fundName" placeholder="Fund name (Emergency, Business...)" required><input id="fundTarget" type="number" min="0" placeholder="Target amount ₹ (optional)"><input id="fundStart" type="number" min="0" placeholder="Starting balance ₹"><button class="primary">Create fund</button></form></div>
+<div class="card wide"><h2 class="title2">Funds & savings goals</h2><div id="fundList"></div></div><div class="card wide"><p class="muted">This is a manual ledger—not a bank connection. Keep separate from official statements and never store bank passwords here.</p></div></div></section>
+<section class="panel" id="fitness"><div class="grid">
+<div class="card"><div class="label">Workouts logged</div><div class="metric" id="workoutCount">0</div></div><div class="card"><div class="label">Latest weight</div><div class="metric" id="latestWeight">—</div></div>
+<div class="card wide"><h2 class="title2">Log workout</h2><form class="form" id="workoutForm"><input id="workoutName" placeholder="Workout type / title" required><input id="workoutDuration" type="number" min="1" placeholder="Duration (minutes)"><input id="workoutNote" placeholder="Exercises / sets / notes"><input id="workoutDate" type="date"><button class="primary">Save workout</button></form></div>
+<div class="card wide"><h2 class="title2">Record body weight</h2><form class="form" id="weightForm"><input id="weightValue" type="number" min="1" step=".1" placeholder="Weight kg" required><input id="weightDate" type="date"><button class="primary">Save weight</button></form><div id="weights"></div></div>
+<div class="card wide"><h2 class="title2">Workout history</h2><div id="workouts"></div></div></div></section>
+<section class="panel" id="habits"><div class="grid">
+<div class="card wide"><h2 class="title2">Add habit</h2><form class="form" id="habitForm"><input id="habitNew" placeholder="Habit name" required><button class="primary">Add habit</button></form></div>
+<div class="card wide"><h2 class="title2">Today's check-in</h2><p class="muted">Check each habit when you complete it. Check-ins are dated.</p><div id="habitList"></div></div></div></section>
+<section class="panel" id="goals"><div class="grid">
+<div class="card wide"><h2 class="title2">Create goal</h2><form class="form" id="goalForm"><input id="goalName" placeholder="Goal title" required><input id="goalTarget" type="number" min="0" placeholder="Target (optional)"><input id="goalCurrent" type="number" min="0" placeholder="Current progress (optional)"><input id="goalDeadline" type="date"><button class="primary">Add goal</button></form></div><div class="card wide"><h2 class="title2">My goals</h2><div id="goalList"></div></div></div></section>
+<section class="panel" id="review"><div class="grid">
+<div class="card"><div class="label">Monthly cash flow</div><div class="metric" id="reviewCash">₹0</div></div><div class="card"><div class="label">Habits completed today</div><div class="metric" id="reviewHabits">0%</div></div>
+<div class="card wide"><h2 class="title2">Weekly reflection</h2><p class="muted">Review honestly—no shame, no excuses, just useful information.</p><form class="form" id="reviewForm"><input id="reviewWin" placeholder="Biggest win"><input id="reviewImprove" placeholder="What needs improvement?"><input id="reviewFocus" placeholder="Top focus next week"><button class="primary">Save reflection</button></form><div id="reviewHistory"></div></div>
+<div class="card wide"><h2 class="title2">Weekly checklist</h2><div id="reviewChecklist"></div></div></div></section>
+<footer class="footer"><span class="small">Data saved on this device/browser. Export backups regularly.</span><div class="actionrow"><button id="export">Export backup</button><button id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json" hidden><button class="danger" id="reset">Reset app data</button></div></footer>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const defaults={entries:[],funds:[],habits:['Workout','Track expenses','Follow nutrition plan','Walk','Read / learn 20 min','Work on priority task','Sleep on time'],checks:{},workouts:[],weights:[],goals:[],reviews:[]};
+let data=JSON.parse(JSON.stringify(defaults));try{const saved=localStorage.getItem('lifeos_v1');if(saved)data={...data,...JSON.parse(saved)}}catch(e){}
+const persist=()=>{localStorage.setItem('lifeos_v1',JSON.stringify(data));render()};
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=()=>globalThis.crypto?.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2);
+window.goTab=id=>{document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id))};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+function summary(){let income=0,expense=0;data.entries.filter(e=>e.date&&e.date.slice(0,7)===(today()).slice(0,7)).forEach(e=>{if(e.type==='income')income+=+e.amount;else expense+=+e.amount});return{income,expense,net:income-expense}}
+function render(){
+const s=summary();['incomeMetric','mIncome'].forEach(id=>$(id).textContent=fmt(s.income));['expenseMetric','mExpense'].forEach(id=>$(id).textContent=fmt(s.expense));['cashMetric','mNet','reviewCash'].forEach(id=>$(id).textContent=fmt(s.net));$('mCount').textContent=data.entries.length;
+const checks=data.checks[today()]||{},done=data.habits.filter(h=>checks[h]).length;$('habitMetric').textContent=done+'/'+data.habits.length;$('reviewHabits').textContent=(data.habits.length?Math.round(done/data.habits.length*100):0)+'%';
+$('homeHabits').innerHTML=data.habits.map(h=>`<label class="item checkrow"><span>${esc(h)}</span><input type="checkbox" data-habit="${esc(h)}" ${checks[h]?'checked':''}></label>`).join('')||'<div class="empty">No habits set yet.</div>';
+$('habitList').innerHTML=data.habits.map((h,i)=>`<div class="item"><label class="checkrow"><input type="checkbox" data-habit="${esc(h)}" ${checks[h]?'checked':''}><span>${esc(h)}</span></label><button data-hdel="${i}">Remove</button></div>`).join('')||'<div class="empty">Add habits above.</div>';
+document.querySelectorAll('[data-habit]').forEach(c=>{c.onchange=()=>{data.checks[today()]??={};data.checks[today()][c.dataset.habit]=c.checked;persist()}});
+document.querySelectorAll('[data-hdel]').forEach(b=>{b.onclick=()=>{data.habits.splice(+b.dataset.hdel,1);persist()}});
+$('transactions').innerHTML=data.entries.slice().reverse().map(e=>`<div class="item"><div><b>${esc(e.category)}</b><div class="small">${esc(e.date)} · ${esc(e.note)}</div></div><b class="${e.type==='income'?'positive':'negative'}">${e.type==='income'?'+':'−'}${fmt(e.amount)}</b><button data-edel="${e.id}">Delete</button></div>`).join('')||'<div class="empty">No transactions logged.</div>';
+document.querySelectorAll('[data-edel]').forEach(b=>{b.onclick=()=>{data.entries=data.entries.filter(e=>e.id!==b.dataset.edel);persist()}});
+$('fundList').innerHTML=data.funds.map((f,i)=>{const pct=f.target?Math.min(100,f.balance/f.target*100):0;return `<div class="card" style="margin:8px 0"><div class="row"><b>${esc(f.name)}</b><button data-fundadd="${i}">Add / withdraw</button></div><b>${fmt(f.balance)}${f.target?' / '+fmt(f.target):''}</b>${f.target?`<div class="bar"><div class="fill" style="width:${pct}%"></div></div><p class="muted">${pct.toFixed(1)}% funded</p>`:''}<button data-fdel="${i}">Delete fund</button></div>`}).join('')||'<div class="empty">Create your first fund.</div>';
+$('homeFunds').innerHTML=data.funds.map(f=>`<div class="item"><span>${esc(f.name)}</span><b>${fmt(f.balance)}</b></div>`).join('')||'<div class="empty">No funds created.</div>';
+document.querySelectorAll('[data-fundadd]').forEach(b=>{b.onclick=()=>{const amount=prompt('Enter amount to add (positive) or withdraw (negative):');if(amount!==null&&!isNaN(+amount)){const i=+b.dataset.fundadd;if(data.funds[i].balance+(+amount)<0){alert('Withdrawal exceeds fund balance.');return}data.funds[i].balance+=+amount;persist()}}});
+document.querySelectorAll('[data-fdel]').forEach(b=>{b.onclick=()=>{if(confirm('Delete this fund?')){data.funds.splice(+b.dataset.fdel,1);persist()}}});
+$('workoutCount').textContent=data.workouts.length;$('workouts').innerHTML=data.workouts.slice().reverse().map(w=>`<div class="item"><div><b>${esc(w.name)}</b><div class="small">${esc(w.date)} · ${esc(w.duration||'?')} min · ${esc(w.note)}</div></div><button data-wdel="${w.id}">Delete</button></div>`).join('')||'<div class="empty">No workouts logged.</div>';
+document.querySelectorAll('[data-wdel]').forEach(b=>{b.onclick=()=>{data.workouts=data.workouts.filter(w=>w.id!==b.dataset.wdel);persist()}});
+$('latestWeight').textContent=data.weights.length?data.weights[data.weights.length-1].value+' kg':'—';$('weights').innerHTML=data.weights.slice().reverse().map(w=>`<div class="item"><span>${esc(w.date)}</span><b>${esc(w.value)} kg</b></div>`).join('');
+$('goalList').innerHTML=data.goals.map((g,i)=>{const pct=g.target?Math.min(100,g.current/g.target*100):0;return `<div class="card" style="margin:8px 0"><b>${esc(g.name)}</b><p class="muted">${g.deadline?'Deadline: '+esc(g.deadline):'No deadline'}</p>${g.target?`<div>${fmt(g.current)} / ${fmt(g.target)}</div><div class="bar"><div class="fill" style="width:${pct}%"></div></div><p class="muted">${pct.toFixed(0)}% complete</p>`:''}<button data-gdel="${i}">Delete</button></div>`}).join('')||'<div class="empty">No goals yet.</div>';
+document.querySelectorAll('[data-gdel]').forEach(b=>{b.onclick=()=>{data.goals.splice(+b.dataset.gdel,1);persist()}});
+$('reviewChecklist').innerHTML=['Review income and spending','Update fund balances','Review workouts and recovery','Check habit consistency','Assess goals and learning','Set 3 priorities for next week'].map(x=>`<label class="item checkrow"><span>${x}</span><input type="checkbox"></label>`).join('');
+$('reviewHistory').innerHTML=data.reviews.slice().reverse().map(r=>`<div class="card" style="margin-top:10px"><b>${esc(r.date)} weekly reflection</b><p><b>Win:</b> ${esc(r.win)}</p><p><b>Improve:</b> ${esc(r.improve)}</p><p><b>Focus:</b> ${esc(r.focus)}</p></div>`).join('');
+}
+['moneyDate','workoutDate','weightDate'].forEach(id=>$(id).value=today());
+$('moneyForm').onsubmit=e=>{e.preventDefault();data.entries.push({id:id(),type:$('moneyType').value,amount:+$('moneyAmount').value,category:$('moneyCategory').value,note:$('moneyNote').value,date:$('moneyDate').value||today()});e.target.reset();$('moneyDate').value=today();persist()};
+$('fundForm').onsubmit=e=>{e.preventDefault();data.funds.push({name:$('fundName').value,target:+$('fundTarget').value||0,balance:+$('fundStart').value||0});e.target.reset();persist()};
+$('workoutForm').onsubmit=e=>{e.preventDefault();data.workouts.push({id:id(),name:$('workoutName').value,duration:$('workoutDuration').value,note:$('workoutNote').value,date:$('workoutDate').value||today()});e.target.reset();$('workoutDate').value=today();persist()};
+$('weightForm').onsubmit=e=>{e.preventDefault();data.weights.push({value:+$('weightValue').value,date:$('weightDate').value||today()});e.target.reset();$('weightDate').value=today();persist()};
+$('habitForm').onsubmit=e=>{e.preventDefault();const name=$('habitNew').value.trim();if(name&&!data.habits.includes(name))data.habits.push(name);e.target.reset();persist()};
+$('goalForm').onsubmit=e=>{e.preventDefault();data.goals.push({name:$('goalName').value,target:+$('goalTarget').value||0,current:+$('goalCurrent').value||0,deadline:$('goalDeadline').value});e.target.reset();persist()};
+$('reviewForm').onsubmit=e=>{e.preventDefault();data.reviews.push({date:today(),win:$('reviewWin').value,improve:$('reviewImprove').value,focus:$('reviewFocus').value});e.target.reset();persist()};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='lifeos-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500)};
+$('importBtn').onclick=()=> $('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.entries)||!Array.isArray(d.habits))throw Error('Invalid backup');data={...defaults,...d};persist();alert('Backup imported.')}catch(err){alert('Could not import this file. Select a LifeOS JSON backup.')}e.target.value=''};
+$('reset').onclick=()=>{if(confirm('Erase LifeOS data from this browser? Export a backup first if needed.')){localStorage.removeItem('lifeos_v1');location.reload()}};
+render();
+})();
+</script>
+<script>if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('./service-worker.js').catch(()=>{});}</script>
+</body>
+</html>
